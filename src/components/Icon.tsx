@@ -50,12 +50,15 @@ export const Icon = memo(function Icon({ name, size = 20, color = C.text, stroke
   return <SvgXml xml={xml} width={size} height={size} color={color} />
 })
 
-/** The "rewind K" brand mark. */
-export function Mark({ size = 32, color = C.bg }: { size?: number; color?: string }) {
+/** The InlandEmp "IE" monogram: an I bar and an E whose middle arm is a play button. */
+export function Mark({ size = 32, color = C.bg, accent = C.rec }: { size?: number; color?: string; accent?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Rect x="16" y="14" width="8.5" height="36" rx="4.25" fill={color} />
-      <Path d="M29 32 46 17.5v29z" fill={color} stroke={color} strokeWidth={5} strokeLinejoin="round" />
+    <Svg width={size} height={size} viewBox="0 0 48 48">
+      <Rect x="9" y="12" width="6" height="24" rx="3" fill={color} />
+      <Rect x="19" y="12" width="6" height="24" rx="1.5" fill={color} />
+      <Rect x="19" y="12" width="19" height="6" rx="1.5" fill={color} />
+      <Rect x="19" y="30" width="19" height="6" rx="1.5" fill={color} />
+      <Path d="M25 20.5l11 3.5-11 3.5z" fill={accent} stroke={accent} strokeWidth={1.5} strokeLinejoin="round" />
     </Svg>
   )
 }

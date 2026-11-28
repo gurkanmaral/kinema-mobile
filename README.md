@@ -1,6 +1,6 @@
-# Kinema mobile
+# InlandEmp mobile
 
-The Kinema app for iOS and Android, built with Expo (SDK 58), Expo Router and TypeScript. It uses the same Noir design as the web app (`../frontend`), adapted for phones.
+The InlandEmp app for iOS and Android, built with Expo (SDK 58), Expo Router and TypeScript. It uses the same Noir design as the web app (`../frontend`), adapted for phones.
 
 ## Run it
 

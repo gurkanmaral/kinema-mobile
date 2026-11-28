@@ -1,4 +1,4 @@
-// Kinema Noir tokens — the same palette and type roles as the web app (frontend/src/noir.css).
+// InlandEmp Noir tokens — the same palette and type roles as the web app (frontend/src/noir.css).
 export const C = {
   bg: '#0B0B0B',
   surface: '#161616',

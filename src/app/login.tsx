@@ -20,7 +20,7 @@ export default function Login() {
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}><Mark size={28} /></View>
-            <Display size={28}>Kinema</Display>
+            <Display size={28}>Inland<Display size={28} color={C.lime}>Emp</Display></Display>
           </View>
           <GhostButton small label="Browse first" icon="close" onPress={close} />
         </View>

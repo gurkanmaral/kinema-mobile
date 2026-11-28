@@ -264,7 +264,7 @@ export function AuthForm({ compact, onDone }: { compact?: boolean; onDone?: (p: 
   return (
     <View style={{ gap: 16 }}>
       <View style={{ gap: 8 }}>
-        <Mono color={C.lime}>{mode === 'login' ? 'WELCOME BACK' : 'JOIN KINEMA'}</Mono>
+        <Mono color={C.lime}>{mode === 'login' ? 'WELCOME BACK' : 'JOIN INLANDEMP'}</Mono>
         <Display size={compact ? 38 : 52}>{mode === 'login' ? (compact ? 'Sign in' : 'Continue your diary.') : (compact ? 'Create account' : 'Start your story.')}</Display>
       </View>
       {mode === 'register' && <Field label="DISPLAY NAME" value={name} onChangeText={setName} autoComplete="name" textContentType="name" returnKeyType="next" />}

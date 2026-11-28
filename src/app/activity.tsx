@@ -8,7 +8,7 @@ export default function Activity() {
   return (
     <Screen tabs={false} refresh contentStyle={{ gap: 24 }}>
       <BackBar title="COMMUNITY" />
-      <PageTitle eyebrow="COMMUNITY" title="Activity" sub="Reviews and ratings from the Kinema community." />
+      <PageTitle eyebrow="COMMUNITY" title="Activity" sub="Reviews and ratings from the InlandEmp community." />
       <View style={{ gap: 16 }}>
         {feed.length ? feed.map((x, i) => <FeedTicket key={`${x.user.id}-${x.media.id}-${i}`} item={x} index={i} />) : <Empty>No activity yet. Log the first story.</Empty>}
       </View>

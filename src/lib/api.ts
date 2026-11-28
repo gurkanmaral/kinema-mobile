@@ -47,7 +47,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
       },
     })
   } catch {
-    throw new ApiError(`Can't reach Kinema at ${API_URL}. Is the API running?`, 0)
+    throw new ApiError(`Can't reach InlandEmp at ${API_URL}. Is the API running?`, 0)
   }
   // The API hands out a session token on sign-in; keep it for later requests.
   const issued = r.headers.get('X-Kinema-Token')

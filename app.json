@@ -1,23 +1,24 @@
 {
   "expo": {
-    "name": "Kinema",
-    "slug": "kinema",
+    "name": "InlandEmp",
+    "slug": "inlandemp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "local.kinema.app"
+      "bundleIdentifier": "local.inlandemp.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0B0B0B",
+        "backgroundColor": "#D4FF3A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "local.inlandemp.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -33,11 +34,11 @@
         {
           "backgroundColor": "#0B0B0B",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 160
         }
       ]
     ],
-    "scheme": "kinema",
+    "scheme": "inlandemp",
     "backgroundColor": "#0B0B0B",
     "experiments": {
       "typedRoutes": true
