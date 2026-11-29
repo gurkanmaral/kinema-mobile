@@ -88,7 +88,8 @@ export default function Home() {
         )}
       </View>
 
-      <Showtimes items={feed.slice(0, 5)} onAll={() => router.push('/activity')} />
+      {/* "Your circle" only means something once you're signed in. */}
+      {profile && <Showtimes items={feed.slice(0, 5)} onAll={() => router.push('/activity')} />}
 
       {pick && <TonightsPick media={pick} fromWatchlist={!!watch.length} onLog={() => router.push(profile ? { pathname: '/log/[id]', params: { id: pick.id } } : '/login')} />}
 
