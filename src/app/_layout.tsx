@@ -45,6 +45,8 @@ function Root() {
         <Stack.Screen name="media/[id]" options={{ ...sheet, sheetAllowedDetents: [0.75, 1] }} />
         <Stack.Screen name="log/[id]" options={{ ...sheet, sheetAllowedDetents: [0.9] }} />
         <Stack.Screen name="quick-log" options={{ ...sheet, sheetAllowedDetents: [0.6, 0.95] }} />
+        {/* Swiping right to like must not trigger the iOS swipe-back gesture. */}
+        <Stack.Screen name="swipe" options={{ gestureEnabled: false }} />
         <Stack.Screen name="activity" />
         <Stack.Screen name="members" />
       </Stack>

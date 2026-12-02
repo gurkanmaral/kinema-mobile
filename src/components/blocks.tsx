@@ -9,7 +9,7 @@ import { Avatar, Body, Corners, Dashed, Display, ErrorNote, Field, Mono, Press, 
 import { poster, shortDate, typeIcon, typeLabel } from '@/lib/media'
 import { useStore } from '@/lib/store'
 import { C, F, avatarColor } from '@/lib/theme'
-import type { FeedItem, Media, Member, Pick, Profile } from '@/lib/types'
+import type { FeedItem, Media, Member, Profile } from '@/lib/types'
 
 export const openMedia = (m: Media) => { tap(); router.push({ pathname: '/media/[id]', params: { id: m.id } }) }
 
@@ -194,28 +194,6 @@ export function Showtimes({ items, onAll }: { items: FeedItem[]; onAll: () => vo
 
 // ---------- together ----------
 
-export function MatchCard({ pick, rank }: { pick: Pick; rank: number }) {
-  const m = pick.media
-  return (
-    <Ticket onPress={() => openMedia(m)} accessibilityLabel={`${rank}. ${m.title}, ${pick.score}% match. ${pick.reason}`} style={{ marginHorizontal: 20, flexDirection: 'row', alignItems: 'center', minHeight: 132 }}>
-      <View style={{ paddingLeft: 22, paddingRight: 12 }}>
-        <Display size={38} color={C.lime}>{String(rank).padStart(2, '0')}</Display>
-      </View>
-      <Poster media={m} width={52} radius={3} />
-      <View style={{ flex: 1, paddingHorizontal: 12, paddingVertical: 14, gap: 4 }}>
-        <Mono bold={false} size={10}>{typeLabel(m.type)} · {m.year}</Mono>
-        <Display size={22} lines={2}>{m.title}</Display>
-        <Body size={13} lines={2} style={{ lineHeight: 17 }}>{pick.reason}</Body>
-      </View>
-      <Dashed vertical />
-      <View style={{ width: 72, alignItems: 'center', justifyContent: 'center' }}>
-        <Display size={30} color={C.lime}>{pick.score}%</Display>
-        <Mono bold={false} size={8.5}>MATCH</Mono>
-      </View>
-    </Ticket>
-  )
-}
-
 export function PartnerCard({ member, on, following, onPress, width }: { member: Member; on: boolean; following: boolean; onPress: () => void; width: number }) {
   return (
     <Pressable onPress={() => { tap(); onPress() }} accessibilityRole="radio" accessibilityState={{ checked: on }}
@@ -292,8 +270,8 @@ const GATE: Record<string, { eyebrow: string; title: string; body: string; perks
   together: {
     eyebrow: 'MEMBERS ONLY · TOGETHER',
     title: 'Find what you both want to watch.',
-    body: 'Together compares your diary with a friend’s, skips everything either of you has seen, and ranks five picks you’ll both enjoy.',
-    perks: ['Matches built from both taste profiles', 'Nothing either of you has already seen', 'A reason behind every pick'],
+    body: 'Choose films, series or books, then you and a friend both swipe. When you both like the same title, it’s a match.',
+    perks: ['Cards picked from both taste profiles', 'Nothing either of you has already logged', 'Likes stay private until you match'],
   },
   me: {
     eyebrow: 'MEMBERS ONLY · YOUR DIARY',

@@ -1,7 +1,7 @@
-import type { Media } from './types'
+import type { Media, Medium } from './types'
 
-// require() of an image yields a numeric asset id that expo-image accepts as a source.
-type PosterSource = number
+// require() of an image yields a numeric asset id; imported titles use their remote poster URL. expo-image accepts both.
+type PosterSource = number | string
 
 // Posters are bundled with the app (copied from frontend/public), so they work offline and load instantly.
 const POSTERS: Record<string, PosterSource> = {
@@ -24,9 +24,10 @@ const SERIES_ART = require('../../assets/art/tower-series.png')
 const MOVIE_ART = require('../../assets/art/portal-movie.png')
 
 export const poster = (m: Media): PosterSource =>
-  POSTERS[m.id] ?? (m.type === 'series' ? SERIES_ART : MOVIE_ART)
+  m.poster ?? POSTERS[m.id] ?? (m.type === 'series' ? SERIES_ART : MOVIE_ART)
 
 export const typeLabel = (t: string) => (t === 'series' ? 'SERIES' : t === 'book' ? 'BOOK' : 'FILM')
+export const mediumLabel = (m: Medium) => (m === 'movie' ? 'films' : m === 'series' ? 'series' : 'books')
 export const typeIcon = (t: string) => (t === 'series' ? 'series' : t === 'book' ? 'book' : 'film') as 'series' | 'book' | 'film'
 
 export const shortDate = (iso: string) => {
