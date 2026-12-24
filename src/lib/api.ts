@@ -1,5 +1,6 @@
 import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
+import { serverText, t } from './i18n'
 
 /**
  * API base URL.
@@ -10,6 +11,9 @@ import * as SecureStore from 'expo-secure-store'
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL ||
   (Platform.OS === 'android' ? 'http://10.0.2.2:5080/api' : 'http://localhost:5080/api')
+
+/** Where invite and recap links point. */
+export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL || 'http://localhost:5175'
 
 const TOKEN_KEY = 'kinema_session'
 let token: string | null = null
@@ -46,15 +50,16 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
         ...(init.headers as Record<string, string> | undefined),
       },
     })
-  } catch {
-    throw new ApiError(`Can't reach InlandEmp at ${API_URL}. Is the API running?`, 0)
+  } catch (e) {
+    if (init.signal?.aborted) throw e
+    throw new ApiError(__DEV__ ? `Can't reach InlandEmp at ${API_URL}. Is the API running?` : t('Can’t reach InlandEmp right now.'), 0)
   }
   // The API hands out a session token on sign-in; keep it for later requests.
   const issued = r.headers.get('X-Kinema-Token')
   if (issued) await saveToken(issued)
   if (!r.ok) {
     const body = await r.json().catch(() => ({} as { message?: string }))
-    throw new ApiError(body.message || 'Request failed', r.status)
+    throw new ApiError(serverText(body.message || 'Request failed'), r.status)
   }
   return r.status === 204 ? (undefined as T) : r.json()
 }

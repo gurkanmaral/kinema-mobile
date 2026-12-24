@@ -7,6 +7,7 @@ import Svg, { Line, Path } from 'react-native-svg'
 import * as Haptics from 'expo-haptics'
 import { Icon, type IconName } from './Icon'
 import { C, F, avatarColor } from '@/lib/theme'
+import { locale, t, upperTranslated } from '@/lib/i18n'
 
 export const tap = () => Haptics.selectionAsync().catch(() => {})
 export const thud = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {})
@@ -14,10 +15,16 @@ export const success = () => Haptics.notificationAsync(Haptics.NotificationFeedb
 
 // ---------- type ----------
 
+/** textTransform turns the Turkish i into I, so our own Turkish text is upper-cased here. Titles are left to textTransform. */
+const upper = (c: ReactNode): ReactNode => (typeof c === 'string' ? upperTranslated(c) : c)
+
+/** İ, Ö, Ü and Ğ rise above the tight line box and would be cut off, so Turkish gets taller lines and room on top. */
+const capitals = (size: number): TextStyle => (locale() === 'tr-TR' ? { lineHeight: size * 1.08, paddingTop: size * 0.2, marginTop: size * -0.2 } : { lineHeight: size * 0.92 })
+
 export function Display({ children, size = 44, color = C.text, style, lines }: { children: ReactNode; size?: number; color?: string; style?: StyleProp<TextStyle>; lines?: number }) {
   return (
-    <Text numberOfLines={lines} style={[{ fontFamily: F.display, fontSize: size, lineHeight: size * 0.92, color, textTransform: 'uppercase', letterSpacing: -0.3 }, style]}>
-      {children}
+    <Text numberOfLines={lines} style={[{ fontFamily: F.display, fontSize: size, ...capitals(size), color, textTransform: 'uppercase', letterSpacing: -0.3 }, style]}>
+      {upper(children)}
     </Text>
   )
 }
@@ -26,8 +33,9 @@ export function Display({ children, size = 44, color = C.text, style, lines }: {
  * Outlined display text — the web's `-webkit-text-stroke` style. RN has no text stroke, so we stack
  * eight lime copies nudged around a dark copy; it shares native text layout, so spacing never drifts.
  */
-export function OutlineDisplay({ children, size = 44, color = C.lime, fill = C.bg, stroke = 1.4 }: { children: string; size?: number; color?: string; fill?: string; stroke?: number }) {
-  const base: TextStyle = { fontFamily: F.display, fontSize: size, lineHeight: size * 0.92, letterSpacing: -0.3, textTransform: 'uppercase' }
+export function OutlineDisplay({ children: text, size = 44, color = C.lime, fill = C.bg, stroke = 1.4 }: { children: string; size?: number; color?: string; fill?: string; stroke?: number }) {
+  const base: TextStyle = { fontFamily: F.display, fontSize: size, ...capitals(size), letterSpacing: -0.3, textTransform: 'uppercase' }
+  const children = upperTranslated(text)
   const offsets = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={children}>
@@ -190,7 +198,7 @@ export function Avatar({ name, size = 36, square }: { name: string; size?: numbe
 export function Stars({ value, size = 14, color = C.lime }: { value: number; size?: number; color?: string }) {
   const full = Math.floor(value), half = value % 1 >= 0.5 ? 1 : 0, empty = Math.max(0, 5 - full - half)
   return (
-    <View accessible accessibilityLabel={`${value} out of 5 stars`} style={{ flexDirection: 'row', gap: 2 }}>
+    <View accessible accessibilityLabel={t('{0} out of 5 stars', value)} style={{ flexDirection: 'row', gap: 2 }}>
       {Array.from({ length: full }, (_, i) => <Icon key={'f' + i} name="star-filled" size={size} color={color} />)}
       {half ? <Icon name="star-half" size={size} color={color} /> : null}
       {Array.from({ length: empty }, (_, i) => <Icon key={'e' + i} name="star" size={size} color={color} />)}
@@ -201,7 +209,7 @@ export function Stars({ value, size = 14, color = C.lime }: { value: number; siz
 /** Tap-to-rate in half steps: the left half of a star gives .5, the right half a full star. */
 export function StarInput({ value, onChange, size = 40 }: { value: number; onChange: (v: number) => void; size?: number }) {
   return (
-    <View accessible accessibilityRole="adjustable" accessibilityLabel="Rating" accessibilityValue={{ text: `${value} out of 5` }}
+    <View accessible accessibilityRole="adjustable" accessibilityLabel={t('Rating')} accessibilityValue={{ text: `${value} out of 5` }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={e => onChange(Math.max(0.5, Math.min(5, value + (e.nativeEvent.actionName === 'increment' ? 0.5 : -0.5))))}
       style={{ flexDirection: 'row', gap: 6 }}>

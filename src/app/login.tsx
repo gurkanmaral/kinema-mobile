@@ -7,6 +7,7 @@ import { AuthForm } from '@/components/blocks'
 import { Body, Display, GhostButton, OutlineDisplay, Rec } from '@/components/ui'
 import { useStore } from '@/lib/store'
 import { C } from '@/lib/theme'
+import { t } from '@/lib/i18n'
 
 /** Full-screen sign-in, presented over the tabs. Closing it drops you back where you were. */
 export default function Login() {
@@ -22,17 +23,17 @@ export default function Login() {
             <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}><Mark size={28} /></View>
             <Display size={28}>Inland<Display size={28} color={C.lime}>Emp</Display></Display>
           </View>
-          <GhostButton small label="Browse first" icon="close" onPress={close} />
+          <GhostButton small label={t('Browse first')} icon="close" onPress={close} />
         </View>
         <View style={{ gap: 4 }}>
-          <Rec label="REC" />
+          <Rec label={t('REC')} />
           <View style={{ height: 10 }} />
-          <Display size={60}>Every watch</Display>
-          <OutlineDisplay size={60}>Leaves</OutlineDisplay>
-          <Display size={60} color={C.lime}>A trace.</Display>
-          <Body color={C.muted} style={{ marginTop: 10 }}>Keep the moments worth remembering.</Body>
+          <Display size={60}>{t('Every watch')}</Display>
+          <OutlineDisplay size={60}>{t('Leaves')}</OutlineDisplay>
+          <Display size={60} color={C.lime}>{t('A trace.')}</Display>
+          <Body color={C.muted} style={{ marginTop: 10 }}>{t('Keep the moments worth remembering.')}</Body>
         </View>
-        <AuthForm onDone={p => { notify(`Welcome, ${p.name}`); close() }} />
+        <AuthForm onDone={p => { notify(t('Welcome, {0}', p.name)); close() }} />
       </ScrollView>
     </KeyboardAvoidingView>
   )

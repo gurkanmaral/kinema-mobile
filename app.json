@@ -36,7 +36,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "scheme": "inlandemp",
     "backgroundColor": "#0B0B0B",

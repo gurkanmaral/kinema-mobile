@@ -1,4 +1,5 @@
-import type { Media, Medium } from './types'
+import { locale, t } from './i18n'
+import type { Media, Medium, Profile } from './types'
 
 // require() of an image yields a numeric asset id; imported titles use their remote poster URL. expo-image accepts both.
 type PosterSource = number | string
@@ -26,12 +27,15 @@ const MOVIE_ART = require('../../assets/art/portal-movie.png')
 export const poster = (m: Media): PosterSource =>
   m.poster ?? POSTERS[m.id] ?? (m.type === 'series' ? SERIES_ART : MOVIE_ART)
 
-export const typeLabel = (t: string) => (t === 'series' ? 'SERIES' : t === 'book' ? 'BOOK' : 'FILM')
-export const mediumLabel = (m: Medium) => (m === 'movie' ? 'films' : m === 'series' ? 'series' : 'books')
+export const typeLabel = (kind: string) => (kind === 'series' ? t('SERIES') : kind === 'book' ? t('BOOK') : t('FILM'))
+export const mediumLabel = (m: Medium) => (m === 'movie' ? t('films') : m === 'series' ? t('series') : t('books'))
 export const typeIcon = (t: string) => (t === 'series' ? 'series' : t === 'book' ? 'book' : 'film') as 'series' | 'book' | 'film'
 
 export const shortDate = (iso: string) => {
-  const d = new Date(iso)
-  return isNaN(+d) ? iso : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase()
+  const d = new Date(iso + 'T00:00') // local midnight, so the day never shifts
+  return isNaN(+d) ? iso : d.toLocaleDateString(locale(), { day: '2-digit', month: 'short' }).toLocaleUpperCase(locale())
 }
+/** The day where the member is. `toISOString` would give the UTC day, which is yesterday just after midnight in Türkiye. */
+export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const shelf = (p: Profile, ids: string[]) => ids.map(id => p.shelf.find(m => m.id === id)).filter(Boolean) as Media[]
 export const ticketNo = (n: number) => 'Nº ' + String(n).padStart(3, '0')

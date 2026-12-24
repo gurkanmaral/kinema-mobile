@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
-import { Stack } from 'expo-router'
+import { Stack, router } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
@@ -13,6 +13,10 @@ import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400R
 import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold'
 import { StoreProvider, useStore } from '@/lib/store'
 import { Toast } from '@/components/blocks'
+import { Onboarding } from '@/components/Onboarding'
+import { t, useLanguage } from '@/lib/i18n'
+import { markOnboarded, needsOnboarding } from '@/lib/onboarding'
+import { onPushTap } from '@/lib/push'
 import { C } from '@/lib/theme'
 
 SplashScreen.preventAutoHideAsync()
@@ -25,7 +29,9 @@ const sheet = {
 } as const
 
 function Root() {
-  const { ready } = useStore()
+  const { ready, profile, setProfile, notify } = useStore()
+  /** The member who finished or skipped the welcome since the app opened. */
+  const [onboarded, setOnboarded] = useState('')
   const [fonts, fontError] = useFonts({
     Display: require('../../assets/fonts/BricolageCondensed-ExtraBold.ttf'),
     DMSans_400Regular, DMSans_500Medium, DMSans_700Bold, DMSans_800ExtraBold,
@@ -34,10 +40,13 @@ function Root() {
   const loaded = (fonts || !!fontError) && ready
 
   useEffect(() => { if (loaded) SplashScreen.hideAsync() }, [loaded])
+  const language = useLanguage()
+  useEffect(() => (loaded ? onPushTap((audience, type) => router.push({ pathname: '/swipe', params: { partner: audience, type } })) : undefined), [loaded])
   if (!loaded) return null
+  const welcome = profile && onboarded !== profile.id && needsOnboarding(profile) ? profile : null
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View key={language} style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="(tabs)" />
@@ -50,6 +59,10 @@ function Root() {
         <Stack.Screen name="activity" />
         <Stack.Screen name="members" />
       </Stack>
+      {welcome && <Onboarding key={welcome.id} profile={welcome} done={p => {
+        markOnboarded(p.id); setOnboarded(p.id); setProfile(p)
+        if (p.favorites.length) notify(t('Your favorites are on your profile'))
+      }} />}
       <Toast />
     </View>
   )

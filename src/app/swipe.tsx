@@ -7,24 +7,25 @@ import { Icon, type IconName } from '@/components/Icon'
 import { BackBar, Poster, openMedia } from '@/components/blocks'
 import { Body, Display, Empty, ErrorNote, GhostButton, Mono, TicketButton, success, thud } from '@/components/ui'
 import { mediumLabel, typeLabel } from '@/lib/media'
+import { serverText, t, up } from '@/lib/i18n'
 import { useStore } from '@/lib/store'
 import { C } from '@/lib/theme'
-import type { Media, Medium, Member, SwipeCard } from '@/lib/types'
+import type { Media, Medium, Partner, SwipeCard } from '@/lib/types'
 import { useSwipeSession } from '@/lib/useSwipeSession'
 
 const SWIPE_DISTANCE = 110
 
 export default function Swipe() {
   const { partner: partnerId, type } = useLocalSearchParams<{ partner: string; type: string }>()
-  const { profile, members } = useStore()
-  const partner = members.find(m => m.id === partnerId)
-  if (!profile || !partner || !(type === 'movie' || type === 'series' || type === 'book')) return <Redirect href="/together" />
+  const { profile, members, groups } = useStore()
+  const partner: Partner | undefined = [...groups, ...members].find(m => m.id === partnerId)
+  if (!profile || !partner || !(type === 'movie' || type === 'series' || type === 'book')) return <Redirect href={{ pathname: '/together', params: partnerId ? { with: partnerId } : {} }} />
   return <Session key={`${partner.id}:${type}`} partner={partner} medium={type} />
 }
 
-function Session({ partner, medium }: { partner: Member; medium: Medium }) {
+function Session({ partner, medium }: { partner: Partner; medium: Medium }) {
   const insets = useSafeAreaInsets()
-  const { refresh } = useStore()
+  const { refresh, remember } = useStore()
   // The details sheet reads from the local catalog, so pick up titles added since the app opened.
   useEffect(() => { refresh() }, [refresh])
   const s = useSwipeSession(partner.id, medium)
@@ -49,9 +50,9 @@ function Session({ partner, medium }: { partner: Member; medium: Medium }) {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12, gap: 14 }}>
       <View accessibilityElementsHidden={!!s.celebrate} importantForAccessibility={s.celebrate ? 'no-hide-descendants' : 'auto'} style={{ flex: 1, gap: 14 }}>
-        <BackBar title={`${label.toUpperCase()} WITH ${partner.name.toUpperCase()}`} />
+        <BackBar title={`${up(label)} · ${up(partner.name)}`} />
         <Mono size={10} style={{ textAlign: 'center' }}>
-          {s.partnerSwipes ? `${partner.name.toUpperCase()} HAS SWIPED ${s.partnerSwipes}` : `${partner.name.toUpperCase()} HASN’T STARTED YET`}
+          {s.partnerSwipes ? t('{0} HAS SWIPED {1}', up(partner.name), s.partnerSwipes) : t('{0} HASN’T STARTED YET', up(partner.name))}
         </Mono>
 
         <View style={{ flex: 1, marginHorizontal: 20, alignItems: 'center', justifyContent: card ? 'flex-start' : 'center' }}
@@ -64,32 +65,32 @@ function Session({ partner, medium }: { partner: Member; medium: Medium }) {
             </View>
           ) : s.finished ? (
             <View style={{ gap: 16, alignItems: 'center' }}>
-              <Display size={36}>That’s every card.</Display>
-              <Body color={C.muted} style={{ textAlign: 'center' }}>If {partner.name} likes something you liked, it’ll show up in your matches.</Body>
-              <GhostButton small label={`Check for new ${label}`} onPress={s.retry} />
+              <Display size={36}>{t('That’s every card.')}</Display>
+              <Body color={C.muted} style={{ textAlign: 'center' }}>{t('If {0} likes something you liked, it’ll show up in your matches.', partner.name)}</Body>
+              <GhostButton small label={t('Check for new {0}', label)} onPress={s.retry} />
             </View>
           ) : s.error && s.loaded ? (
-            <GhostButton small label="Try again" icon="rewatch" onPress={s.retry} />
+            <GhostButton small label={t('Try again')} icon="rewatch" onPress={s.retry} />
           ) : (
-            <Empty>Dealing cards…</Empty>
+            <Empty>{t('Dealing cards…')}</Empty>
           )}
         </View>
 
         {!!s.error && <View style={{ marginHorizontal: 20 }}><ErrorNote>{s.error}</ErrorNote></View>}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-          <RoundButton name="close" label="Pass" color={C.rec} disabled={!card} onPress={() => decide(false)} />
-          <RoundButton small name="rewatch" label="Undo last swipe" disabled={!s.canUndo} onPress={s.undo} />
-          <RoundButton small name="more" label="See details" disabled={!card} onPress={() => { if (card) openMedia(card.media) }} />
-          <RoundButton name="favorite-filled" label="Like" color={C.bg} background={C.lime} disabled={!card} onPress={() => decide(true)} />
+          <RoundButton name="close" label={t('Pass')} color={C.rec} disabled={!card} onPress={() => decide(false)} />
+          <RoundButton small name="rewatch" label={t('Undo last swipe')} disabled={!s.canUndo} onPress={s.undo} />
+          <RoundButton small name="more" label={t('See details')} disabled={!card} onPress={() => { if (card) openMedia(card.media, remember) }} />
+          <RoundButton name="favorite-filled" label={t('Like')} color={C.bg} background={C.lime} disabled={!card} onPress={() => decide(true)} />
         </View>
 
         {s.matches.length > 0 && (
           <View style={{ gap: 8 }}>
-            <Mono color={C.lime} style={{ paddingHorizontal: 20 }}>{`YOUR MATCHES (${s.matches.length})`}</Mono>
+            <Mono color={C.lime} style={{ paddingHorizontal: 20 }}>{t('YOUR MATCHES ({0})', s.matches.length)}</Mono>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}>
               {s.matches.map(m => (
-                <Pressable key={m.id} onPress={() => openMedia(m)} accessibilityRole="button" accessibilityLabel={`Match: ${m.title}`}>
+                <Pressable key={m.id} onPress={() => openMedia(m, remember)} accessibilityRole="button" accessibilityLabel={t('Match: {0}', m.title)}>
                   <Poster media={m} width={50} />
                 </Pressable>
               ))}
@@ -139,13 +140,13 @@ function Card({ card, depth, width, decide, ref }: { card: SwipeCard; depth: num
   const rotate = pan.x.interpolate({ inputRange: [-screen, screen], outputRange: ['-16deg', '16deg'] })
   const like = pan.x.interpolate({ inputRange: [0, SWIPE_DISTANCE], outputRange: [0, 1], extrapolate: 'clamp' })
   const pass = pan.x.interpolate({ inputRange: [-SWIPE_DISTANCE, 0], outputRange: [1, 0], extrapolate: 'clamp' })
-  const details = [typeLabel(media.type), media.year || '', ...media.genres.slice(0, 2)].filter(Boolean).join(' · ')
+  const details = [typeLabel(media.type), media.year || '', ...media.genres.slice(0, 2).map(g => t(g))].filter(Boolean).join(' · ')
 
   return (
     <Animated.View {...(depth === 0 ? responder.panHandlers : {})}
-      accessible={depth === 0} accessibilityLabel={`${media.title}. ${details}. ${card.reason}`}
+      accessible={depth === 0} accessibilityLabel={`${media.title}. ${details}. ${serverText(card.reason)}`}
       accessibilityElementsHidden={depth > 0} importantForAccessibility={depth > 0 ? 'no-hide-descendants' : 'yes'}
-      accessibilityActions={[{ name: 'like', label: 'Like' }, { name: 'pass', label: 'Pass' }]}
+      accessibilityActions={[{ name: 'like', label: t('Like') }, { name: 'pass', label: t('Pass') }]}
       onAccessibilityAction={e => decide(e.nativeEvent.actionName === 'like')}
       style={[StyleSheet.absoluteFill, { borderRadius: 14, overflow: 'hidden', backgroundColor: C.surface2 },
         depth ? { transform: [{ translateY: depth * 12 }, { scale: 1 - depth * 0.04 }] } : { transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }] }]}>
@@ -153,10 +154,10 @@ function Card({ card, depth, width, decide, ref }: { card: SwipeCard; depth: num
       <LinearGradient colors={['#0b0b0b00', '#0b0b0be0', C.bg]} locations={[0, 0.5, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, paddingTop: 80, gap: 6 }}>
         <Mono size={10} color={C.text}>{details}</Mono>
         <Display size={34} lines={3}>{media.title}</Display>
-        <Body size={14} lines={2}>{card.reason}</Body>
+        <Body size={14} lines={2}>{serverText(card.reason)}</Body>
       </LinearGradient>
-      <Stamp label="Like" color={C.lime} opacity={like} side="left" />
-      <Stamp label="Pass" color={C.rec} opacity={pass} side="right" />
+      <Stamp label={t('Like')} color={C.lime} opacity={like} side="left" />
+      <Stamp label={t('Pass')} color={C.rec} opacity={pass} side="right" />
     </Animated.View>
   )
 }
@@ -179,7 +180,7 @@ function RoundButton({ name, label, onPress, disabled, small, color = C.text, ba
   )
 }
 
-function MatchOverlay({ media, partner, close }: { media: Media; partner: Member; close: () => void }) {
+function MatchOverlay({ media, partner, close }: { media: Media; partner: Partner; close: () => void }) {
   useEffect(() => {
     success()
     AccessibilityInfo.announceForAccessibility(`It’s a match: ${media.title}`)
@@ -188,12 +189,12 @@ function MatchOverlay({ media, partner, close }: { media: Media; partner: Member
     <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: C.bg, justifyContent: 'center', padding: 28, gap: 20 }]}>
       <View style={{ alignItems: 'center', gap: 20 }}>
         <Icon name="favorite-filled" size={40} color={C.rec} />
-        <Display size={60} color={C.lime}>It’s a match</Display>
+        <Display size={60} color={C.lime}>{t('It’s a match')}</Display>
         <Poster media={media} width={180} style={{ transform: [{ rotate: '-2deg' }] }} />
-        <Body size={17} style={{ textAlign: 'center' }}>You and {partner.name} both want to {media.type === 'book' ? 'read' : 'watch'} {media.title}.</Body>
+        <Body size={17} style={{ textAlign: 'center' }}>{partner.id.startsWith('g-') ? t('Everyone in {0} liked it.', partner.name) : t('You and {0} both liked it.', partner.name)}</Body>
       </View>
-      <TicketButton label="Keep swiping" size="lg" onPress={close} />
-      <GhostButton label="See details" onPress={() => { close(); openMedia(media) }} />
+      <TicketButton label={t('Keep swiping')} size="lg" onPress={close} />
+      <GhostButton label={t('See details')} onPress={() => { close(); openMedia(media) }} />
     </View>
   )
 }
