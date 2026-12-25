@@ -8,7 +8,7 @@ import { shelf } from '@/lib/media'
 import { useStore } from '@/lib/store'
 import { C } from '@/lib/theme'
 import type { Profile } from '@/lib/types'
-import { t } from '@/lib/i18n'
+import { serverText, t } from '@/lib/i18n'
 
 export default function MemberScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -29,7 +29,7 @@ export default function MemberScreen() {
         <Corners />
         <Avatar name={p.name} size={84} square />
         <Display size={58}>{p.name}</Display>
-        <Body color={C.muted} size={16}>{p.bio}</Body>
+        <Body color={C.muted} size={16}>{serverText(p.bio)}</Body>
         <Mono size={10.5}>{t('{0} ENTRIES · {1} FOLLOWERS · {2} FOLLOWING', p.library.length, p.followers, p.following.length)}</Mono>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {profile?.id !== p.id && (following

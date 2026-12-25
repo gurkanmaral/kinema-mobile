@@ -1,16 +1,18 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { AccessibilityInfo, Animated, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Redirect, useLocalSearchParams } from 'expo-router'
+import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, type IconName } from '@/components/Icon'
+import { SeenSheet, TonightQuestions, seenLabel } from '@/components/Tonight'
 import { BackBar, Poster, openMedia } from '@/components/blocks'
 import { Body, Display, Empty, ErrorNote, GhostButton, Mono, TicketButton, success, thud } from '@/components/ui'
 import { mediumLabel, typeLabel } from '@/lib/media'
+import { request } from '@/lib/api'
 import { serverText, t, up } from '@/lib/i18n'
 import { useStore } from '@/lib/store'
 import { C } from '@/lib/theme'
-import type { Media, Medium, Partner, SwipeCard } from '@/lib/types'
+import type { Media, Medium, Partner, Profile, SwipeCard, TonightState } from '@/lib/types'
 import { useSwipeSession } from '@/lib/useSwipeSession'
 
 const SWIPE_DISTANCE = 110
@@ -20,10 +22,34 @@ export default function Swipe() {
   const { profile, members, groups } = useStore()
   const partner: Partner | undefined = [...groups, ...members].find(m => m.id === partnerId)
   if (!profile || !partner || !(type === 'movie' || type === 'series' || type === 'book')) return <Redirect href={{ pathname: '/together', params: partnerId ? { with: partnerId } : {} }} />
-  return <Session key={`${partner.id}:${type}`} partner={partner} medium={type} />
+  return <Gate key={`${partner.id}:${type}`} profile={profile} partner={partner} medium={type} />
 }
 
-function Session({ partner, medium }: { partner: Partner; medium: Medium }) {
+/** Asks what you want tonight, unless you answered in the last day, then deals the cards. */
+function Gate({ profile, partner, medium }: { profile: Profile; partner: Partner; medium: Medium }) {
+  const insets = useSafeAreaInsets()
+  const [state, setState] = useState<TonightState | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [failed, setFailed] = useState('')
+  /** Counts up with every new answer, so the deck starts over. */
+  const [round, setRound] = useState(0)
+  const load = useCallback(() => request<TonightState>(`/together/${partner.id}/tonight?type=${medium}`), [partner.id, medium])
+  const start = useCallback(() => load().then(s => { setFailed(''); setState(s); setAsking(!s.mine) }, (e: Error) => setFailed(e.message)), [load])
+  useEffect(() => { start() }, [start])
+  // The questions start from the saved answers, so those have to be here first.
+  const ask = () => load().then(setState, () => {}).then(() => { setRound(n => n || 1); setAsking(true) })
+  const leave = useCallback(() => { if (round) setAsking(false); else router.back() }, [round])
+  if (!state) return (
+    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, gap: 24 }}>
+      <BackBar />
+      {failed ? <View style={{ marginHorizontal: 20, gap: 14 }}><ErrorNote>{failed}</ErrorNote><GhostButton small label={t('Try again')} icon="rewatch" onPress={start} /></View> : <Empty>{t('Loading…')}</Empty>}
+    </View>
+  )
+  if (asking) return <TonightQuestions profile={profile} partner={partner} medium={medium} state={state} back={leave} done={() => { setRound(n => n + 1); setAsking(false) }} />
+  return <Session key={round} partner={partner} medium={medium} ask={ask} />
+}
+
+function Session({ partner, medium, ask }: { partner: Partner; medium: Medium; ask: () => void }) {
   const insets = useSafeAreaInsets()
   const { refresh, remember } = useStore()
   // The details sheet reads from the local catalog, so pick up titles added since the app opened.
@@ -31,6 +57,8 @@ function Session({ partner, medium }: { partner: Partner; medium: Medium }) {
   const s = useSwipeSession(partner.id, medium)
   const top = useRef<CardHandle>(null)
   const moving = useRef(false)
+  /** The card being marked as seen. */
+  const [rating, setRating] = useState<SwipeCard | null>(null)
   const [area, setArea] = useState({ w: 0, h: 0 })
   const card = s.deck[0]
   const label = mediumLabel(medium)
@@ -49,8 +77,13 @@ function Session({ partner, medium }: { partner: Partner; medium: Medium }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12, gap: 14 }}>
-      <View accessibilityElementsHidden={!!s.celebrate} importantForAccessibility={s.celebrate ? 'no-hide-descendants' : 'auto'} style={{ flex: 1, gap: 14 }}>
-        <BackBar title={`${up(label)} · ${up(partner.name)}`} />
+      <View accessibilityElementsHidden={!!s.celebrate || !!rating} importantForAccessibility={s.celebrate || rating ? 'no-hide-descendants' : 'auto'} style={{ flex: 1, gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1 }}><BackBar title={`${up(label)} · ${up(partner.name)}`} /></View>
+          <Pressable onPress={ask} accessibilityRole="button" accessibilityLabel={t('What I want tonight')} hitSlop={8} style={({ pressed }) => ({ width: 44, height: 44, marginRight: 20, borderRadius: 22, backgroundColor: pressed ? C.surface2 : C.surface, alignItems: 'center', justifyContent: 'center' })}>
+            <Icon name="filter" size={20} />
+          </Pressable>
+        </View>
         <Mono size={10} style={{ textAlign: 'center' }}>
           {s.partnerSwipes ? t('{0} HAS SWIPED {1}', up(partner.name), s.partnerSwipes) : t('{0} HASN’T STARTED YET', up(partner.name))}
         </Mono>
@@ -78,11 +111,12 @@ function Session({ partner, medium }: { partner: Partner; medium: Medium }) {
 
         {!!s.error && <View style={{ marginHorizontal: 20 }}><ErrorNote>{s.error}</ErrorNote></View>}
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-          <RoundButton name="close" label={t('Pass')} color={C.rec} disabled={!card} onPress={() => decide(false)} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
           <RoundButton small name="rewatch" label={t('Undo last swipe')} disabled={!s.canUndo} onPress={s.undo} />
+          <RoundButton caption name="close" label={t('Pass')} color={C.rec} disabled={!card} onPress={() => decide(false)} />
+          <RoundButton caption name="watched" label={seenLabel(medium)} disabled={!card} onPress={() => { if (card) setRating(card) }} />
+          <RoundButton caption name="favorite-filled" label={t('Like')} color={C.bg} background={C.lime} disabled={!card} onPress={() => decide(true)} />
           <RoundButton small name="more" label={t('See details')} disabled={!card} onPress={() => { if (card) openMedia(card.media, remember) }} />
-          <RoundButton name="favorite-filled" label={t('Like')} color={C.bg} background={C.lime} disabled={!card} onPress={() => decide(true)} />
         </View>
 
         {s.matches.length > 0 && (
@@ -99,7 +133,8 @@ function Session({ partner, medium }: { partner: Partner; medium: Medium }) {
         )}
       </View>
 
-      {s.celebrate && <MatchOverlay key={s.celebrate.id} media={s.celebrate} partner={partner} close={s.dismiss} />}
+      {rating && <SeenSheet media={rating.media} close={() => setRating(null)} rate={v => s.markSeen(rating, v)} />}
+      {s.celebrate && !rating && <MatchOverlay key={s.celebrate.id} media={s.celebrate} partner={partner} close={s.dismiss} />}
     </View>
   )
 }
@@ -170,14 +205,18 @@ function Stamp({ label, color, opacity, side }: { label: string; color: string; 
   )
 }
 
-function RoundButton({ name, label, onPress, disabled, small, color = C.text, background = C.surface2 }: { name: IconName; label: string; onPress: () => void; disabled?: boolean; small?: boolean; color?: string; background?: string }) {
+function RoundButton({ name, label, onPress, disabled, small, caption, color = C.text, background = C.surface2 }: { name: IconName; label: string; onPress: () => void; disabled?: boolean; small?: boolean; caption?: boolean; color?: string; background?: string }) {
   const size = small ? 48 : 66
-  return (
+  const button = (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: background, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 })}>
       <Icon name={name} size={small ? 20 : 28} color={color} />
     </Pressable>
   )
+  // Small buttons sit level with the big circles, whose names are written below them.
+  return caption
+    ? <View style={{ width: 72, alignItems: 'center', gap: 6 }}>{button}<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Body size={13} weight="bold" color={C.text} lines={1}>{label}</Body></View></View>
+    : <View style={{ marginBottom: 24 }}>{button}</View>
 }
 
 function MatchOverlay({ media, partner, close }: { media: Media; partner: Partner; close: () => void }) {

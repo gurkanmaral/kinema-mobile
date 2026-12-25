@@ -14,7 +14,7 @@ import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold
 import { StoreProvider, useStore } from '@/lib/store'
 import { Toast } from '@/components/blocks'
 import { Onboarding } from '@/components/Onboarding'
-import { t, useLanguage } from '@/lib/i18n'
+import { useLanguage } from '@/lib/i18n'
 import { markOnboarded, needsOnboarding } from '@/lib/onboarding'
 import { onPushTap } from '@/lib/push'
 import { C } from '@/lib/theme'
@@ -29,7 +29,7 @@ const sheet = {
 } as const
 
 function Root() {
-  const { ready, profile, setProfile, notify } = useStore()
+  const { ready, profile, setProfile } = useStore()
   /** The member who finished or skipped the welcome since the app opened. */
   const [onboarded, setOnboarded] = useState('')
   const [fonts, fontError] = useFonts({
@@ -59,10 +59,7 @@ function Root() {
         <Stack.Screen name="activity" />
         <Stack.Screen name="members" />
       </Stack>
-      {welcome && <Onboarding key={welcome.id} profile={welcome} done={p => {
-        markOnboarded(p.id); setOnboarded(p.id); setProfile(p)
-        if (p.favorites.length) notify(t('Your favorites are on your profile'))
-      }} />}
+      {welcome && <Onboarding key={welcome.id} profile={welcome} done={p => { markOnboarded(p.id); setOnboarded(p.id); setProfile(p) }} />}
       <Toast />
     </View>
   )

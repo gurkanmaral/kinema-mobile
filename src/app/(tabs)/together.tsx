@@ -63,7 +63,7 @@ function TogetherPicker() {
       <View style={{ paddingHorizontal: 20, gap: 16 }}>
         <View style={{ gap: 6 }}>
           <Mono color={C.lime}>{t('STEP 01')}</Mono>
-          <Display size={34}>{t('What are you in the mood for?')}</Display>
+          <Display size={34}>{t('What are you choosing?')}</Display>
         </View>
         <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
           {mediums().map(m => {
@@ -113,7 +113,7 @@ function TogetherPicker() {
             <Mono>{t('STEP 03')}</Mono>
             <Display size={28}>{partner ? <>{me.name} <Display size={28} color={C.lime}>+</Display> {partner.name}</> : t('Pick someone above')}</Display>
           </View>
-          <TicketButton label={alone ? t('Invite someone first') : medium ? t('Start swiping {0}', mediumLabel(medium)) : t('Choose a type first')} icon="together" size="lg" disabled={!partner || !medium || alone}
+          <TicketButton label={alone ? t('Invite someone first') : medium ? t('Start swiping {0}', mediumLabel(medium)) : t('Choose film, series or book first')} icon="together" size="lg" disabled={!partner || !medium || alone}
             onPress={() => { if (partner && medium) router.push({ pathname: '/swipe', params: { partner: partner.id, type: medium } }) }} />
         </Ticket>
       </View>

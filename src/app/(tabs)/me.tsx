@@ -5,7 +5,7 @@ import { Avatar, Body, Corners, Display, Field, GhostButton, IconButton, Mono, S
 import { FeedTicket, FilmStrip, LoginGate, PosterGrid, Screen } from '@/components/blocks'
 import { request } from '@/lib/api'
 import { CurrentlyRail } from '@/components/extras'
-import { t } from '@/lib/i18n'
+import { serverText, t } from '@/lib/i18n'
 import { shelf } from '@/lib/media'
 import { useStore } from '@/lib/store'
 import { C } from '@/lib/theme'
@@ -62,7 +62,7 @@ function Diary({ profile }: { profile: Profile }) {
           <View style={{ gap: 8, alignItems: 'flex-start' }}>
             <Mono color={C.lime}>@{profile.id}</Mono>
             <Display size={58}>{profile.name}</Display>
-            <Body color={C.muted} size={16}>{profile.bio}</Body>
+            <Body color={C.muted} size={16}>{serverText(profile.bio)}</Body>
             <GhostButton small label={t('Edit profile')} icon="edit" onPress={() => setEdit(true)} style={{ marginTop: 6 }} />
           </View>
         )}

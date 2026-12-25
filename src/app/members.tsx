@@ -4,7 +4,7 @@ import { Avatar, Body, Dashed, Display, Empty, GhostButton, Mono, Ticket, Ticket
 import { BackBar, PageTitle, Screen } from '@/components/blocks'
 import { useStore } from '@/lib/store'
 import { C } from '@/lib/theme'
-import { t } from '@/lib/i18n'
+import { serverText, t } from '@/lib/i18n'
 
 export default function Members() {
   const { members, profile, follow } = useStore()
@@ -26,7 +26,7 @@ export default function Members() {
                     <Body color={C.muted} size={12} style={{ lineHeight: 15 }}>@{p.id}</Body>
                   </View>
                 </Pressable>
-                <Body size={14}>{p.bio}</Body>
+                <Body size={14}>{serverText(p.bio)}</Body>
                 {on
                   ? <GhostButton small label={t('Following')} icon="following" onPress={() => follow(p.id)} style={{ alignSelf: 'flex-start' }} />
                   : <TicketButton size="sm" label={t('Follow')} icon="follow" onPress={() => follow(p.id)} style={{ alignSelf: 'flex-start' }} />}

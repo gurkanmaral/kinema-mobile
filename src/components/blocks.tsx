@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from './Icon'
 import { Avatar, Body, Corners, Dashed, Display, ErrorNote, Field, Mono, Press, Rec, Stars, Tag, Ticket, TicketButton, success, tap } from './ui'
 import { request } from '@/lib/api'
-import { t } from '@/lib/i18n'
+import { serverText, t } from '@/lib/i18n'
 import { poster, shortDate, typeIcon, typeLabel } from '@/lib/media'
 import { useStore } from '@/lib/store'
 import { C, F, avatarColor } from '@/lib/theme'
@@ -232,7 +232,7 @@ export function PartnerCard({ member, on, following, onPress, width }: { member:
         <Display size={24} lines={1}>{member.name}</Display>
         <Mono bold={false} size={11} style={{ marginTop: 2 }}>@{member.id}</Mono>
       </View>
-      <Body size={13} lines={2} style={{ lineHeight: 18, minHeight: 36 }}>{member.bio}</Body>
+      <Body size={13} lines={2} style={{ lineHeight: 18, minHeight: 36 }}>{serverText(member.bio)}</Body>
       <Dashed />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
         <Mono size={10}><Text style={{ color: C.text }}>{member.entries}</Text>{' '}{t('LOGGED')}</Mono>

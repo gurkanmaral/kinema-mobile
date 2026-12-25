@@ -5,7 +5,7 @@ import type { Media, Medium, Profile } from './types'
 type PosterSource = number | string
 
 // Posters are bundled with the app (copied from frontend/public), so they work offline and load instantly.
-const POSTERS: Record<string, PosterSource> = {
+export const POSTERS: Record<string, PosterSource> = {
   m01: require('../../assets/posters/m01.jpg'), m02: require('../../assets/posters/m02.jpg'),
   m03: require('../../assets/posters/m03.jpg'), m04: require('../../assets/posters/m04.jpg'),
   m05: require('../../assets/posters/m05.jpg'), m06: require('../../assets/posters/m06.jpg'),

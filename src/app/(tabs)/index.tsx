@@ -18,7 +18,9 @@ export default function Home() {
   const feed = circle.length ? circle : all
   const { width } = useWindowDimensions()
   const watch = profile ? shelf(profile, profile.watchlist) : []
-  const pick = watch[0] || catalog[0]
+  // Something from the watchlist, or a popular film they haven't logged or already named a favorite.
+  const had = new Set(profile ? [...profile.favorites, ...profile.library.map(x => x.entry.mediaId)] : [])
+  const pick = watch[0] || [...popular, ...catalog].find(m => !had.has(m.id)) || catalog[0]
   const recent = (profile?.library || []).slice(0, 3)
   const today = new Date().toLocaleDateString(locale(), { weekday: 'short', day: '2-digit', month: 'short' }).toLocaleUpperCase(locale())
   const heroSize = Math.min(86, width * 0.21)

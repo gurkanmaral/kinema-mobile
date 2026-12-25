@@ -41,6 +41,8 @@ const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^Bridges (.+)'s (.+) with (.+)'s (.+)$/, (a, g, b, h) => t('Bridges {0}’s {1} with {2}’s {3}', a, t(g), b, t(h))],
   [/^Strong (.+) pick that (?:neither|none) of you has seen$/, g => t('Strong {0} pick that none of you has seen', t(g))],
   [/^Something new for (?:both|all) of you: (.*)$/, g => t('Something new for you: {0}', names(g))],
+  [/^What you want tonight: (.*)$/, g => t('What you want tonight: {0}', names(g))],
+  [/^Because you liked (.+)$/, m => t('Because you liked {0}', m)],
   [/^You already have 3 favorite (.+)\.$/, k => t(`You already have 3 favorite ${k}.`)],
 ]
 export function serverText(s: string) {

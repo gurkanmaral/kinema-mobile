@@ -17,5 +17,7 @@ export type Group = { id: string; name: string; members: { id: string; name: str
 export type Partner = { id: string; name: string }
 export type Notice = { id: number; audience: string; with: string; at: string; read: boolean; media: Media }
 /** `deal` goes up each time a card comes back (undo, failed save) so it remounts in the centre. */
-export type SwipeCard = { media: Media; reason: string; deal?: number }
+export type SwipeCard = { media: Media; reason: string; deal?: number; seen?: boolean }
+/** `genres` are the ones this medium offers. Of the others we only learn how many have answered. */
+export type TonightState = { genres: string[]; mine?: { mood: number[]; genres: string[]; avoid: string[]; like: Media[] }; answered: number; others: number }
 export type MatchState = { matches: Media[]; partnerSwipes: number }
